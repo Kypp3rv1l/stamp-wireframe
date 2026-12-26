@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Sample Stamp Co.</title>
+<style>
+  :root {
+    --paper: #fbfdfb;
+    --green: #1f5b45;
+    --tint: #e1eee6;
+    --text: #1c2b25;
+    --line: #c3d3ca;
+    --edge: clamp(28px, 3.75vw, 72px);
+    --title: 36px;
+    --body: 20px;
+    font: 16px/1.25 Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background: var(--paper);
+  }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body, h1, p { margin: 0 }
+  h1 { font-size: var(--title); line-height: 1.12; letter-spacing: -.045em }
+  a, button, input { color: inherit; font: inherit; border-radius: 2px }
+  button, input {
+    background: transparent;
+    border: 1px solid var(--line);
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 16px;
+  }
+  input { width: 100%; border-bottom-color: var(--green) }
+  input::placeholder { color: var(--green); opacity: 1 }
+  a, button { cursor: pointer }
+  a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none }
+  .plain, .link, .product { border: 0; padding: 0; min-height: 44px }
+  .link, a:hover, .plain:hover, .product:hover { text-decoration: underline; text-underline-offset: 4px }
+  .link { color: var(--green) }
+  .status { font-size: 1rem; line-height: 1.4; margin: 0 }
+  .primary { border: 0; background: var(--green); color: var(--paper); font-weight: 600 }
+  button:hover, input:hover { border-color: var(--green) }
+  .primary:hover { background: var(--text) }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px }
+  h1:focus { outline: none }
+
+  .home, .builder { height: 100vh; height: 100dvh; display: grid; font-size: var(--body) }
+  .home { grid-template-rows: 72% 1fr; min-height: 680px; position: relative }
+  .hero { position: relative; background: var(--green); color: var(--paper) }
+  .illustration { position: absolute; inset: 0 0 12.4vw; overflow: hidden }
+  .illustration svg { width: 100%; height: 100%; overflow: visible }
+  .brand { position: absolute; inset: 0; pointer-events: none }
+  .brand svg { position: absolute; width: 100%; bottom: 0; fill: currentColor; font-weight: 700; overflow: visible }
+  .brand text { letter-spacing: -.045em }
+  .mobile { display: none }
+  nav, .intro, .actions { display: flex; justify-content: space-between; align-items: center }
+  nav { position: relative; padding: 24px var(--edge); justify-content: flex-end; gap: 32px }
+  nav :focus-visible { outline-color: var(--paper) }
+  .intro { padding: 0 var(--edge) }
+  .intro .primary { margin-top: 18px; width: 180px }
+  .products { display: grid; grid-template-columns: repeat(3, min(10.625vw, 160px)); gap: min(2.2vw, 36px) }
+  .product { display: grid; gap: 10px; text-align: left; font-size: 1rem }
+  .product svg { background: var(--tint); width: 100%; height: 88px; fill: var(--green) }
+  .credit { position: absolute; top: 32px; left: var(--edge); font-size: 1rem; color: #fbfdfb }
+  @media (min-width: 901px) and (min-aspect-ratio: 17/9) {
+    .intro { padding-top: 3vw }
+    .home { min-height: max(730px, 38vw) }
+  }
+
+  /* Builder */
+  .builder { grid-template-columns: 55% minmax(0, 1fr) }
+  .preview { display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); place-items: center; background: var(--tint); min-height: 0; min-width: 0 }
+  .stamp { display: block; width: 94%; height: auto; max-height: 94%; background: var(--paper) }
+  .stamp[data-size="1"] { width: 78% }
+  .stamp[data-size="2"] { width: 69%; max-width: 90dvh; aspect-ratio: 1 }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    padding: clamp(32px, 8dvh, 80px) clamp(28px, 4.6875vw, 88px);
+    min-width: 0;
+    overflow-y: auto;
+  }
+  .panel > * { flex: none }
+  .progress { color: var(--green); font-size: 1rem }
+  .panel h1 { margin: 8px 0 36px }
+  .fields, .field, .choices, .forward { display: grid; min-width: 0 }
+  .fields { gap: 28px; margin-bottom: 24px }
+  .field { gap: 10px; grid-template-columns: minmax(0, 1fr) }
+  .choices { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: 1rem }
+  .choices button { padding: 0 2px; overflow-wrap: anywhere }
+  [aria-pressed="true"] { border: 2px solid var(--green); color: var(--green); background: var(--tint); font-weight: bold }
+  .ink { display: block; height: 20px; width: 44px; margin: 0 auto 6px }
+  .inks button { height: 76px }
+  .line-row { display: flex; gap: 12px }
+  .line-row button { font-size: 1rem }
+  .lines:has(.field:nth-child(4)) { gap: 18px }
+  .logo { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px }
+  .logo > div { display: grid; align-content: start }
+  .logo .pick { height: 176px; padding: 8px; background: var(--tint); border-color: transparent }
+  .pick:hover { border-color: var(--green) }
+  .logo .plain, .signature-actions, .save { font-size: 1rem }
+  .logo > .plain, .logo > p, .logo > .drawing { grid-column: 1 / -1 }
+  .logo > p { font-size: 1rem }
+  #pad { display: block; width: 100%; height: 176px; background: var(--tint); touch-action: none; cursor: crosshair }
+  .signature-actions { display: flex; justify-content: space-between }
+  .summary { display: grid; min-width: 0; grid-template-columns: minmax(0,1fr); gap: 6px; font-size: 1rem }
+  .summary span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden }
+  .save { display: flex; align-items: center; flex-wrap: wrap; column-gap: 10px }
+  .actions { margin-top: auto; align-items: flex-end }
+  .actions button { min-width: 104px }
+  .forward { width: 60%; gap: 8px }
+  @media (max-width: 1100px) {
+    :root { --body: 18px; --title: 32px }
+    .panel { padding-inline: 28px }
+  }
+  @media (max-height: 715px) {
+    .panel { padding-block: 24px }
+    .panel h1 { margin-bottom: 18px }
+    .fields { gap: 16px; margin-bottom: 16px }
+  }
+  @media (max-width: 900px) {
+    :root { --edge: 24px }
+    .desktop { display: none }
+    .mobile { display: block }
+    .home { grid-template-rows: 58% 1fr; min-height: max(736px, 115vw) }
+    .illustration { bottom: min(53vw, 296px) }
+    .brand svg { max-width: 560px; left: 50%; transform: translateX(-50%) }
+    nav { padding: 12px var(--edge); gap: 24px }
+    .intro {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 36px var(--edge) 44px;
+      width: min(100%, 560px);
+      margin: 0 auto;
+      gap: 20px;
+    }
+    .intro .primary { width: 100% }
+    .products { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px }
+    .product { gap: 10px }
+    .credit { top: auto; bottom: 12px; color: #1c2b25 }
+    .builder { grid-template-columns: minmax(0, 1fr); grid-template-rows: 36% minmax(0,1fr) }
+    .stamp { max-width: 69dvh }
+    .stamp[data-size="1"] { max-width: 58dvh }
+    .stamp[data-size="2"] { max-width: 32dvh }
+    .panel { padding: 20px var(--edge) 24px }
+    .panel h1 { margin: 4px 0 18px }
+    .fields { gap: 18px; margin-bottom: 18px }
+    .logo { gap: 12px }
+    .quote { gap: 10px; margin-bottom: 10px }
+    .quote .field { gap: 5px }
+    .summary { gap: 4px }
+    .lines:has(.field:nth-child(4)) { gap: 10px }
+    .lines:has(.field:nth-child(4)) .field { gap: 4px }
+    .save { column-gap: 8px }
+    .actions button { padding: 0 6px; min-width: 0 }
+    .actions > button { width: 30% }
+    .forward { font-size: 1rem }
+    .choices { gap: 6px }
+  }
+  @media (max-aspect-ratio: 1/2) {
+    .handle { transform: scaleY(1.38) }
+  }
+  @media (max-width: 370px) {
+    :root { --edge: 16px }
+    .choices, .products { gap: 4px }
+    .product { text-align: center }
+  }
+  @media (max-height: 760px) and (max-width: 900px) {
+    .intro { padding-top: 28px }
+    .product svg { height: 72px }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="home" id="home">
+    <div class="hero">
+      <div class="illustration" aria-hidden="true">
+        <svg class="desktop" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax meet">
+          <g id="stamp-art">
+            <g transform="translate(464 211) rotate(-20)">
+              <g class="handle">
+                <path fill="#8dbfa5" d="M-108 -9V-25Q-108 -38 -94 -41C-39 -50 -34 -110 -82 -152C-121 -186 -133 -215 -130 -253C-125 -316 -72 -350 0 -350S125 -316 130 -253C133 -215 121 -186 82 -152C34 -110 39 -50 94 -41Q108 -38 108 -25V-9Z"/>
+                <path fill="#4d8f73" d="M21 -350C91 -341 130 -305 130 -245Q130 -198 82 -152C34 -110 39 -50 94 -41Q108 -38 108 -25V-9H33C-18 -80 10 -133 39 -179C83 -249 76 -311 21 -350Z"/>
+              </g>
+              <path fill="#133c2d" d="M-258 60H258V81H-258Z"/>
+              <rect x="-270" y="-18" width="540" height="71" fill="#8dbfa5"/>
+              <path fill="#4d8f73" d="M-270 30H270V53H-270Z"/>
+              <path fill="#133c2d" d="M-270 50H270V63H-270Z"/>
+            </g>
+            <g transform="translate(361 402) skewX(-56)" fill="none" stroke="#4d8f73">
+              <rect width="520" height="46" stroke-width="8"/>
+              <path d="M43 16H475M118 31H400" stroke-width="7"/>
+            </g>
+          </g>
+        </svg>
+        <svg class="mobile" viewBox="162 0 746 460" preserveAspectRatio="xMidYMax meet">
+          <use href="#stamp-art"/>
+        </svg>
+      </div>
+      <div class="brand" id="brand" role="img" aria-label="Sample Stamp Co.">
+        <svg class="desktop" viewBox="0 0 1280 200" aria-hidden="true">
+          <text x="42" y="160" font-size="134" textLength="1190" lengthAdjust="spacingAndGlyphs">Sample Stamp Co.</text>
+        </svg>
+        <svg class="mobile" viewBox="0 0 390 200" aria-hidden="true">
+          <text x="20" y="68" font-size="92" textLength="324" lengthAdjust="spacingAndGlyphs">Sample</text>
+          <text x="20" y="155" font-size="74" textLength="348" lengthAdjust="spacingAndGlyphs">Stamp Co.</text>
+        </svg>
+      </div>
+      <nav aria-label="Main">
+        <a href="#shape">Stamps</a>
+        <a href="#quote">Contact</a>
+      </nav>
+    </div>
+    <div class="intro">
+      <div>
+        <h1>Design your stamp</h1>
+        <button class="primary" id="start">Start</button>
+      </div>
+      <div class="products">
+        <button class="product">
+          <svg viewBox="0 0 136 88" aria-hidden="true">
+            <path d="M52 54C64 50 64 42 57 35C43 21 53 9 68 9S93 21 79 35C72 42 72 50 84 54V57H52Z"/>
+            <path d="M28 56H108V69H28Z" fill="#4d8f73"/>
+            <path d="M30 69H106V76H30Z"/>
+          </svg>
+          Rubber
+        </button>
+        <button class="product">
+          <svg viewBox="0 0 136 88" aria-hidden="true">
+            <path d="M33 51V30Q33 14 49 14H87Q103 14 103 30V51Z"/>
+            <path d="M29 51H107V69H29Z" fill="#4d8f73"/>
+            <path d="M33 69H103V76H33Z"/>
+            <path d="M49 26H87" stroke="var(--tint)" stroke-width="4"/>
+          </svg>
+          Pre-inked
+        </button>
+        <button class="product">
+          <svg viewBox="0 0 136 88" aria-hidden="true">
+            <path d="M34 32H102V74H34ZM44 43V62H92V43Z" fill-rule="evenodd" fill="#4d8f73"/>
+            <path d="M30 46V22Q30 10 42 10H94Q106 10 106 22V46H96V36H40V46ZM30 69H106V76H30Z"/>
+            <path d="M44 21H92V27H44Z" fill="var(--tint)"/>
+          </svg>
+          Self-inking
+        </button>
+      </div>
+    </div>
+    <small class="credit">Sample by Ivan Oliva</small>
+  </div>
+  <div class="builder" id="builder" hidden>
+    <div class="preview">
+      <svg class="stamp" id="proof" role="img" aria-label="Stamp preview"></svg>
+    </div>
+    <form class="panel" id="panel">
+      <span class="progress" id="progress"></span>
+      <h1 id="title" tabindex="-1"></h1>
+      <div class="fields">
+        <div class="field">Type
+          <div class="choices" role="group" aria-label="Type" data-choice="type"></div>
+        </div>
+        <div class="field">Size
+          <div class="choices" role="group" aria-label="Size" data-choice="size"></div>
+        </div>
+        <div class="field">Ink
+          <div class="choices inks" role="group" aria-label="Ink" data-choice="ink"></div>
+        </div>
+      </div>
+      <div class="fields lines" id="lines" hidden>
+        <button type="button" id="add">Add line</button>
+      </div>
+      <div class="fields logo" hidden>
+        <div id="logo-controls">
+          <input id="file" type="file" accept=".svg,.png,.jpg,.jpeg" aria-label="Logo" hidden>
+          <button type="button" class="pick" id="upload">Upload logo</button>
+          <button type="button" class="plain" id="remove-logo" hidden>Remove logo</button>
+        </div>
+        <div id="sign-controls">
+          <button type="button" class="pick" id="draw">Draw signature</button>
+          <button type="button" class="plain" id="remove-sign" hidden>Remove signature</button>
+        </div>
+        <div class="drawing" id="drawing" hidden>
+          <svg id="pad" viewBox="0 0 400 174" tabindex="0" role="application" aria-label="Draw signature. Use arrows to move and Space to start or stop drawing." stroke-width="3"></svg>
+          <div class="signature-actions">
+            <button type="button" class="plain" id="clear">Clear</button>
+            <button type="button" class="plain" id="done">Done</button>
+          </div>
+        </div>
+        <p role="alert" id="error" hidden></p>
+        <button type="button" class="plain" id="skip">Skip</button>
+      </div>
+      <div class="fields quote" hidden>
+        <div class="summary" id="summary"></div>
+        <label class="field">Name<input id="customer" name="customer" autocomplete="name" maxlength="90" pattern=".*\S.*" required></label>
+        <label class="field">Contact<input id="contact" name="contact" placeholder="Email or phone" maxlength="150" pattern=".*\S.*" required></label>
+        <div class="save">
+          <button type="button" class="link" id="save">Save design (SVG)</button>
+          <span id="hint">Attach it when sending.</span>
+          <p class="status" id="status" role="status" hidden><span></span> <button type="button" class="link" id="copy">Copy request</button></p>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="back">Back</button>
+        <div class="forward">
+          <button type="button" class="primary" id="next">Next</button>
+          <button type="submit" class="send" value="email" hidden>Send by email</button>
+          <button type="submit" class="primary send" value="whatsapp" hidden>Send by WhatsApp</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</main>
+<script>
+// Measurements are in millimetres. The last size in each set is round.
+const SHOP = {
+  name: 'Sample Stamp Co.', phone: '+1 202 555 0147', email: 'quotes@example.com',
+  products: [
+    {name: 'Rubber', sizes: [[60,25],[40,15],[30,30,'round']]},
+    {name: 'Pre-inked', sizes: [[55,20],[36,12],[35,35,'round']]},
+    {name: 'Self-inking', sizes: [[58,22],[38,14],[40,40,'round']]}
+  ],
+  inks: [
+    {name:'Black', color:'#111111'}, {name:'Blue', color:'#173f96'}, {name:'Red', color:'#ac1924'}
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const design = {type:0, size:0, ink:0, lines:['',''], logo:null, signature:null};
+const product = () => SHOP.products[design.type];
+const size = () => product().sizes[design.size];
+const ink = () => SHOP.inks[design.ink];
+const dimension = s => s[2] ? `Ø ${s[0]} mm` : `${s[0]} × ${s[1]} mm`;
+const activeLines = () => design.lines.map(line => line.trim()).filter(Boolean);
+const escapeText = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Measure at a fixed size, then scale the same glyphs in the preview and export.
+const ruler = document.createElement('canvas').getContext('2d');
+const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('en',{granularity:'grapheme'}) : null;
+function metrics(line, index) {
+  const text = line.replace(/[\u0000-\u001f\ufffe\uffff]/g,' ').replace(/ +/g,' ');
+  const weight = index ? 400 : 700;
+  const track = index ? 6 : 1;
+  const family = 'Arial, Helvetica, sans-serif';
+  ruler.font = `${weight} 100px ${family}`;
+  const box = ruler.measureText(text);
+  const letters = segmenter ? Array.from(segmenter.segment(text),s=>s.segment) : Array.from(text);
+  const glyphs = letters.map(char => {
+    const b = ruler.measureText(char);
+    const width = Math.max(b.width, 2*b.actualBoundingBoxLeft+b.width, 2*b.actualBoundingBoxRight-b.width);
+    return {char, width, top:b.actualBoundingBoxAscent, bottom:b.actualBoundingBoxDescent};
+  });
+  const top = Math.max(70,box.actualBoundingBoxAscent,...glyphs.map(g=>g.top))+2;
+  const bottom = Math.max(0,box.actualBoundingBoxDescent,...glyphs.map(g=>g.bottom))+2;
+  const width = Math.max(1,box.width,box.width+2*box.actualBoundingBoxLeft,
+    2*box.actualBoundingBoxRight-box.width)+track*(letters.length-1);
+  const attrs = `font-family="${family}" font-size="100" font-weight="${weight}" text-anchor="middle"`;
+  return {text,top,bottom,width,attrs,track,glyphs,factor:index ? .68 : 1};
+}
+
+function artwork() {
+  const [w,h,round] = size(), W = w*10, H = h*10, R = H/2;
+  const {logo,signature} = design;
+  const lines = activeLines().map(metrics);
+  const stroke = Math.min(5,H*.026), pad = stroke + Math.min(16,H*.065);
+  const frame = round ? `circle cx="${R}" cy="${R}" r="${R-stroke/2}"`
+    : `rect x="${stroke/2}" y="${stroke/2}" width="${W-stroke}" height="${H-stroke}"`;
+  let art = `<${frame} fill="none" stroke="currentColor" stroke-width="${stroke}"/>`;
+  let x = pad, y = pad, width = W-2*pad, height = H-2*pad;
+  let captionLimit = Infinity;
+
+  // Each letter gets its own angle, with room for its corners on both radii.
+  function arc(m, lower) {
+    const outer = R-pad, span = m.glyphs.reduce((sum,g)=>sum+g.width+6,-6);
+    const half = Math.max(...m.glyphs.map(g=>g.width))/2;
+    const depth = m.top+m.bottom;
+    const k = Math.min(captionLimit, outer*.0045*m.factor,
+      outer/Math.hypot(half,depth+span/2.62));
+    if (!lower) captionLimit = k*.78;
+    const edge = Math.sqrt(outer**2-(half*k)**2);
+    const inner = edge-depth*k;
+    const radius = edge-(lower ? m.bottom : m.top)*k;
+    let cursor = -span/2;
+    art += `<g transform="translate(${R} ${R})" ${m.attrs}>`;
+    for (const {char,width} of m.glyphs) {
+      const angle = (cursor+width/2)*k/inner*180/Math.PI;
+      if (char.trim()) art += `<text transform="rotate(${lower?-angle:angle}) translate(0 ${lower?radius:-radius}) scale(${k})">${escapeText(char)}</text>`;
+      cursor += width+6;
+    }
+    art += '</g>';
+    return inner-5;
+  }
+
+  function placeLogo(cx,cy,side) {
+    art += `<g transform="translate(${cx-side/2} ${cy-side/2}) scale(${side/100})">${logo}</g>`;
+  }
+
+  if (round) {
+    let inside = R-pad;
+    if (lines.length > 1 || (lines.length && (logo || signature))) {
+      inside = arc(lines.shift(),false);
+      if (lines.length) inside = Math.min(inside,arc(lines.pop(),true));
+    }
+    // Inscribe a rectangle inside the free disk, clear of both arcs.
+    const ratio = logo ? 1 : lines.length > 1 || (lines.length && signature) ? 1.35 : 2;
+    height = 2*inside/Math.hypot(1,ratio);
+    width = ratio*height;
+    x = R-width/2;
+    y = R-height/2;
+    if (logo) {
+      const block = height/(1+.48*lines.length+(signature?.width ? .74 : 0));
+      placeLogo(R,y+block/2,block);
+      y += block+4;
+      height -= block+4;
+    }
+  } else if (logo) {
+    const split = lines.length || signature;
+    const block = split ? Math.min(height,width*.32) : Math.min(height,width);
+    placeLogo(split ? x+block/2 : W/2,H/2,block);
+    if (split) {
+      const gap = width*.04;
+      x += block+gap;
+      width -= block+gap;
+    }
+  }
+
+  if (signature) {
+    const {width:sw,height:sh,path} = signature;
+    const available = lines.length ? height*(lines.length >= 3 ? .37 : .46) : height;
+    const fit = Math.min(width/sw,available/sh);
+    const pen = Math.max(3.5,fit*Math.max(sw,sh)*.017);
+    const k = Math.min((width-pen)/sw,(available-pen)/sh);
+    art += `<g transform="translate(${x+(width-sw*k)/2} ${y+height-(available+sh*k)/2}) scale(${k})" stroke-width="${pen/k}">${path}</g>`;
+    height -= available+4;
+  }
+
+  if (lines.length) {
+    const gap = height*.075;
+    const budget = height-gap*(lines.length-1);
+    const unit = budget/lines.reduce((sum,m)=>sum+m.factor*(m.top+m.bottom),0);
+    const rows = lines.map(m => {
+      const scale = Math.min(unit*m.factor, captionLimit, height*.74/(m.top+m.bottom),
+        width*.95/(m.width*(m.factor===1 ? .76 : .88)));
+      if (m.factor===1) captionLimit = scale*.76;
+      return {m,scale,scaleX:Math.min(scale,width*.95/m.width),tall:(m.top+m.bottom)*scale};
+    });
+    const used = rows.reduce((sum,row)=>sum+row.tall,0);
+    const spacing = rows.length===1 ? 0 : Math.min(height*.14,(height-used)/(rows.length-1));
+    let cursor = y+(height-used-spacing*(rows.length-1))/2;
+    for (const {m,scale,scaleX,tall} of rows) {
+      art += `<text ${m.attrs} transform="translate(${x+width/2} ${cursor+m.top*scale}) scale(${scaleX} ${scale})" letter-spacing="${m.track}" textLength="${m.width}" lengthAdjust="spacingAndGlyphs">${escapeText(m.text)}</text>`;
+      cursor += tall+spacing;
+    }
+  }
+  const svgText = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}mm" height="${h}mm" viewBox="0 0 ${W} ${H}" color="${ink().color}" fill="currentColor">${art}</svg>`;
+  return {art,svgText,W,H};
+}
+
+function details() {
+  const extras = [design.logo && 'Logo', design.signature && 'Signature'].filter(Boolean);
+  return [
+    `${product().name}, ${dimension(size())}, ${ink().name.toLowerCase()} ink`,
+    activeLines().join(' / ') || 'No text',
+    extras.join(' and ').replace('and Signature','and signature') || 'No logo or signature'
+  ];
+}
+
+function preview() {
+  const {art,W,H} = artwork();
+  const paper = size()[2] ? W*.08 : W*.04;
+  const proof = $('proof');
+  proof.dataset.size = design.size;
+  proof.style.color = ink().color;
+  proof.setAttribute('fill','currentColor');
+  proof.setAttribute('viewBox',`${-paper} ${-paper} ${W+2*paper} ${H+2*paper}`);
+  proof.setAttribute('aria-label','Stamp preview. '+details().join('. '));
+  const empty = !design.logo && !design.signature && !activeLines().length;
+  const hint = `<text x="${W/2}" y="${H/2}" dominant-baseline="central" text-anchor="middle" font-size="${W*.07}">Your text</text>`;
+  proof.innerHTML = art+(empty ? hint : '');
+  $('summary').replaceChildren(...details().map(content => {
+    const span = document.createElement('span');
+    span.title = span.textContent = content;
+    return span;
+  }));
+}
+
+const groups = document.querySelectorAll('.choices');
+function choices() {
+  const labels = {
+    type: SHOP.products.map(p=>p.name),
+    size: product().sizes.map(dimension),
+    ink: SHOP.inks.map(i=>i.name)
+  };
+  for (const group of groups) {
+    const key = group.dataset.choice;
+    labels[key].forEach((name,i) => {
+      let button = group.children[i];
+      if (!button) {
+        button = document.createElement('button');
+        button.type = 'button';
+        button.onclick = () => {
+          design[key] = i;
+          choices();
+          preview();
+        };
+        group.append(button);
+      }
+      button.textContent = name;
+      if (key==='ink') {
+        const swatch = document.createElement('span');
+        swatch.className = 'ink';
+        swatch.style.background = SHOP.inks[i].color;
+        button.prepend(swatch);
+      }
+      button.setAttribute('aria-pressed',design[key]===i);
+    });
+  }
+}
+
+function lineFields() {
+  $('lines').querySelectorAll('.field').forEach(node=>node.remove());
+  design.lines.forEach((value,i) => {
+    const field = document.createElement('div');
+    field.className = 'field';
+    field.innerHTML = `<label for="line-${i}">Line ${i+1}</label>
+      <div class="line-row"><input type="text" id="line-${i}" maxlength="100"></div>`;
+    const input = field.querySelector('input');
+    input.value = value;
+    input.oninput = () => { design.lines[i] = input.value; preview() };
+    if (i>=2) {
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'plain';
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label','Remove line '+(i+1));
+      remove.onclick = () => {
+        design.lines.splice(i,1);
+        lineFields();
+        preview();
+        $('line-'+Math.min(i,design.lines.length-1)).focus();
+      };
+      input.after(remove);
+    }
+    $('add').before(field);
+  });
+  $('add').hidden = design.lines.length===4;
+}
+$('add').onclick = () => {
+  design.lines.push('');
+  lineFields();
+  $('line-'+(design.lines.length-1)).focus();
+};
+// Decode even SVG files as isolated images. Only pixel intensities enter the design.
+async function readLogo(file) {
+  if(!file||file.size>5*1024*1024)throw Error('Choose a file under 5 MB.');
+  const types={svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'};
+  const type=types[file.name.split('.').pop().toLowerCase()];
+  if(!type||typeof type!=='string'||(file.type && file.type!==type))throw Error('Use an SVG, PNG or JPG file.');
+  const img=new Image();
+  const url=URL.createObjectURL(file.slice(0,file.size,type));
+  try {
+    img.src=url;
+    await img.decode();
+    if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>40000000)throw Error();
+    const scale=400/Math.max(img.naturalWidth,img.naturalHeight);
+    const canvas=document.createElement('canvas');
+    const w=canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+    const h=canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='white';ctx.fillRect(0,0,w,h);
+    ctx.drawImage(img,0,0,w,h);
+    const pixels=ctx.getImageData(0,0,w,h).data;
+    const gray=new Uint8Array(w*h);
+    for(let n=0;n<gray.length;n++) {
+      const i=n*4;
+      gray[n]=Math.round(.2126*pixels[i]+.7152*pixels[i+1]+.0722*pixels[i+2]);
+    }
+    return {name:file.name,w,h,gray,threshold:140};
+  } catch {throw Error('Cannot read that image. Try a valid SVG, PNG or JPG.')}
+  finally {URL.revokeObjectURL(url)}
+}
+function traceLogo(source,threshold) {
+  const {w,h,gray}=source;
+  const runs=[];
+  for(let y=0;y<h;y++) {
+    let x=0;
+    while(x<w) {
+      if(gray[y*w+x]>=threshold){x++;continue}
+      const start=x;
+      while(x<w&&gray[y*w+x]<threshold)x++;
+      runs.push(`M${start} ${y}h${x-start}v1H${start}Z`);
+    }
+  }
+  const art=runs.length?`<path transform="translate(${50-w/8} ${50-h/8}) scale(.25)" d="${runs.join('')}"/>`:'';
+  return {...source,threshold,art};
+}
+
+function updateMarks() {
+  $('upload').textContent = design.logo ? 'Replace logo' : 'Upload logo';
+  $('draw').textContent = design.signature ? 'Edit signature' : 'Draw signature';
+  $('remove-logo').hidden = !design.logo;
+  $('remove-sign').hidden = !design.signature;
+  $('skip').hidden = Boolean(design.signature || design.logo || !$('drawing').hidden);
+  preview();
+}
+$('upload').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const file = $('file').files[0];
+  if (!file) return;
+  $('error').hidden = true;
+  $('file').value = '';
+  $('upload').disabled = $('next').disabled = $('skip').disabled = true;
+  try {
+    const image = await readLogo(file);
+    const darkest = image.gray.reduce((a,b)=>Math.min(a,b),255);
+    const logo = traceLogo(image,Math.max(140,(255+darkest)/2));
+    if (!logo.art) throw Error('No visible marks. Choose a darker logo on a light background.');
+    design.logo = logo.art;
+  } catch (error) {
+    $('error').textContent = error.message;
+    $('error').hidden = false;
+  } finally {
+    $('upload').disabled = $('next').disabled = $('skip').disabled = false;
+    updateMarks();
+  }
+};
+$('remove-logo').onclick = () => {
+  design.logo = null;
+  $('error').hidden = true;
+  updateMarks();
+  $('upload').focus();
+};
+
+const pad = $('pad'), strokes = [], cursor = [40,87];
+let pointer = null, penDown = false;
+function draw() {
+  const commands = strokes.map(points=>'M'+points.join('L')).join('');
+  pad.innerHTML = commands ? `<path d="${commands}" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" fill="none"/>` : '';
+  if (pad.matches(':focus-visible') && pointer===null) {
+    pad.insertAdjacentHTML('beforeend',`<path transform="translate(${cursor.join(' ')})" d="M-9 0H9M0 -9V9" stroke="var(--green)" stroke-width="${penDown?4:2}"/>`);
+  }
+  $('clear').disabled = !strokes.length;
+  design.signature = null;
+  if (strokes.length) {
+    const box = pad.firstElementChild.getBBox();
+    const width = Math.max(box.width,30), height = Math.max(box.height,12);
+    const path = `<g transform="translate(${(width-box.width)/2-box.x} ${(height-box.height)/2-box.y})">${pad.firstElementChild.outerHTML}</g>`;
+    design.signature = {width,height,path};
+  }
+  preview();
+}
+function point(e) {
+  const p = new DOMPoint(e.clientX,e.clientY).matrixTransform(pad.getScreenCTM().inverse());
+  return [Math.round(Math.max(2,Math.min(398,p.x))),Math.round(Math.max(2,Math.min(172,p.y)))];
+}
+pad.onpointerdown = e => {
+  if (pointer!==null || e.button!==0) return;
+  penDown = false;
+  pad.setPointerCapture(pointer=e.pointerId);
+  strokes.push([point(e),point(e)]);
+  draw();
+};
+pad.onpointermove = e => {
+  if (pointer!==e.pointerId) return;
+  const pos = point(e);
+  const stroke = strokes.at(-1), prev = stroke.at(-1);
+  if (pos[0]===prev[0] && pos[1]===prev[1]) return;
+  stroke.push(pos);
+  draw();
+};
+pad.onlostpointercapture = () => { pointer=null };
+pad.onfocus = draw;
+pad.onblur = () => { penDown=false; if (!$('drawing').hidden) draw() };
+pad.onkeydown = e => {
+  if (pointer!==null || ![' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  if (e.key===' ') {
+    if (e.repeat) return;
+    penDown = !penDown;
+    if (penDown) strokes.push([cursor.slice(),cursor.slice()]);
+  } else {
+    const axis = e.key==='ArrowLeft'||e.key==='ArrowRight' ? 0 : 1;
+    const delta = e.key==='ArrowUp'||e.key==='ArrowLeft' ? -5 : 5;
+    cursor[axis] = Math.max(2,Math.min(axis ? 172 : 398,cursor[axis]+delta));
+    if (penDown) strokes.at(-1).push(cursor.slice());
+  }
+  draw();
+};
+function drawing(open) {
+  $('drawing').hidden = !open;
+  $('logo-controls').hidden = $('sign-controls').hidden = open;
+  pointer = null;
+  penDown = false;
+  updateMarks();
+}
+$('draw').onclick = () => {
+  drawing(true);
+  pad.focus();
+};
+$('done').onclick = () => {
+  drawing(false);
+  $('draw').focus();
+};
+$('clear').onclick = () => {
+  pointer = null;
+  strokes.length = 0;
+  draw();
+  pad.focus();
+};
+$('remove-sign').onclick = () => {
+  strokes.length = 0;
+  design.signature = null;
+  updateMarks();
+  $('draw').focus();
+};
+
+$('save').onclick = () => {
+  const link = document.createElement('a');
+  link.download = 'stamp.svg';
+  link.href = URL.createObjectURL(new Blob([artwork().svgText],{type:'image/svg+xml'}));
+  link.click();
+  status('Saved as stamp.svg.');
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+let request = '';
+function status(text, copy) {
+  $('status').hidden = false;
+  $('hint').hidden = true;
+  $('hint').hidden = true;
+  $('status').firstElementChild.textContent = text;
+  $('copy').hidden = !copy;
+}
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(request); status('Request copied.') }
+  catch { status('Your browser blocked copying. Allow it and try again.',true) }
+};
+$('panel').onsubmit = e => {
+  e.preventDefault();
+  if (step!==4) return;
+  const name = $('customer').value.trim(), contact = $('contact').value.trim();
+  const [kind,,marks] = details();
+  const text = activeLines().join('\n') || 'No text';
+  request = `Please quote this stamp for ${name}.\nContact: ${contact}\n\n${kind}\n${text}\n${marks}`;
+  const message = encodeURIComponent(request);
+  if (e.submitter?.value==='email') {
+    window.open(`mailto:${SHOP.email}?subject=Stamp%20quote%20request&body=${message}`,'_self');
+    status('Opening email (sample address).',true);
+  } else {
+    window.open(`https://wa.me/${SHOP.phone.replace(/\D/g,'')}?text=${message}`,'_blank','noopener,noreferrer');
+    status('Opening WhatsApp (sample number).',true);
+  }
+};
+
+const pages = ['Home','Shape','Text','Logo','Quote'];
+let step = 0;
+function go(index) {
+  location.hash = pages[index].toLowerCase();
+}
+function show(focus) {
+  step = Math.max(0,pages.findIndex(name=>name.toLowerCase()===location.hash.slice(1)));
+  document.title = step ? pages[step]+' | '+SHOP.name : SHOP.name;
+  $('home').hidden = step!==0;
+  $('builder').hidden = step===0;
+  $('progress').textContent = 'Step '+step+' of 4';
+  $('title').textContent = pages[step];
+  document.querySelectorAll('.fields').forEach((group,i)=>group.hidden = step!==i+1);
+  $('next').hidden = step===4;
+  document.querySelectorAll('.send').forEach(button=>button.hidden = step!==4);
+  $('customer').disabled = $('contact').disabled = step!==4;
+  $('status').hidden = true;
+  $('hint').hidden = false;
+  $('hint').hidden = false;
+  $('panel').scrollTop = 0;
+  if (step) {
+    choices();
+    drawing(false);
+  }
+  if (focus) $(step ? 'title' : 'start').focus({preventScroll:true});
+}
+$('start').onclick = () => go(1);
+document.querySelectorAll('.product').forEach((button,i)=>{
+  button.onclick = () => { design.type=i; go(1) };
+});
+$('back').onclick = () => go(step-1);
+$('next').onclick = () => go(step+1);
+$('skip').onclick = () => go(4);
+window.addEventListener('hashchange',()=>show(true));
+
+lineFields();
+show(false);
+</script>
+</body>
+</html>

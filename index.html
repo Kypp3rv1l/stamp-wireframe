@@ -76,7 +76,8 @@
   .intro { display: flex; justify-content: space-between; align-items: center; padding: 0 48px }
   .intro button { margin-top: 18px; width: 180px }
   .products { display: grid; grid-template-columns: repeat(3, 136px); gap: 28px }
-  .product { display: grid; gap: 10px }
+  .product { display: grid; gap: 10px; text-align: left; min-width: 0 }
+  .products .product { width: 100%; margin: 0 }
   .phone .home { grid-template-rows: 58% 1fr }
   .phone .hero header { padding: 12px 24px; gap: 24px }
   .phone .intro { flex-direction: column; align-items: stretch; padding: 36px 24px 28px }
@@ -162,9 +163,9 @@
         <button class="primary" data-go="1">Start</button>
       </div>
       <div class="products">
-        <div class="product">Rubber</div>
-        <div class="product">Pre-inked</div>
-        <div class="product">Self-inking</div>
+        <button class="plain product">Rubber</button>
+        <button class="plain product">Pre-inked</button>
+        <button class="plain product">Self-inking</button>
       </div>
     </div>
   </div>
@@ -180,11 +181,14 @@
         <g text-anchor="middle" dominant-baseline="central" font-size="36">
           <text></text>
           <text></text>
+          <text></text>
         </g>
+        <path class="mark logo-mark" d="M0 0H84V84H0ZL84 84M84 0L0 84" fill="#e6e6e6" stroke="#bdbdbd" stroke-width="2"/>
+        <path class="mark sign-mark" d="M-80 6C-60 -22 -48 -22 -52 4S-20 -20 -12 0S16 -16 24 2S60 -8 80 -4" fill="none" stroke="#4a4a4a" stroke-width="3"/>
       </svg>
     </div>
     <div class="panel">
-      <span class="progress"></span>
+      <span class="progress" role="status"></span>
       <h1 tabindex="-1"></h1>
       <div class="fields">
         <div class="field">Type
@@ -206,17 +210,18 @@
       <div class="fields lines">
         <label>Line 1<input type="text"></label>
         <label>Line 2<input type="text"></label>
-        <button>Add line</button>
+        <label class="third" hidden>Line 3<input type="text"></label>
+        <button class="add">Add line</button>
       </div>
       <div class="fields logo">
-        <button>Upload logo</button>
-        <button>Draw signature</button>
+        <button data-mark="logo">Upload logo</button>
+        <button data-mark="sign">Draw signature</button>
         <button class="plain" data-go="4">Skip</button>
       </div>
       <div class="fields">
         <div class="bars"><span></span><span></span><span></span></div>
-        <label>Name<input readonly></label>
-        <label>Contact<input readonly></label>
+        <label>Name<input type="text"></label>
+        <label>Contact<input type="text"></label>
       </div>
       <div class="actions">
         <button class="back">Back</button>
@@ -232,7 +237,9 @@
 <script>
   const tabs = document.querySelectorAll('nav button')
   const screens = document.querySelectorAll('.screen')
-  const lines = ['', '']
+  const lines = ['', '', '']
+  const marks = { logo: false, sign: false }
+  let third = false
   const selected = { type: 0, size: 0, ink: 0 }
   const papers = ['-14 24 548 272', '32 54 456 212', '80 -20 360 360']
   let step = 0
@@ -253,14 +260,32 @@
       stamp.querySelectorAll('g:first-child > *').forEach((shape, i) => {
         shape.style.display = i === size ? '' : 'none'
       })
+      // Text rows stack in the middle; the logo sits beside them, or above them on round stamps.
+      const round = size === 2
+      const rows = empty ? [0] : lines.map((line, i) => i).filter(i => lines[i])
+      const total = rows.length + marks.sign
+      const gap = Math.min(56, [200, 140, marks.logo ? 150 : 210][size] / total)
+      const x = 260 + (marks.logo && !round ? 52 : 0)
+      const top = 160 + (marks.logo && round ? 36 : 0) - gap * (total - 1) / 2
+      const limit = [470, 370, 230][size] - (marks.logo && !round ? 110 : 0)
       stamp.querySelectorAll('text').forEach((text, i) => {
-        text.textContent = empty && i === 0 ? 'Your text' : lines[i]
+        const row = rows.indexOf(i)
+        text.textContent = row < 0 ? '' : empty ? (marks.logo || marks.sign ? '' : 'Your text') : lines[i]
         text.setAttribute('fill', empty ? '#bdbdbd' : '#4a4a4a')
-        const y = lines.every(Boolean) ? 132 + i * 56 : 160
-        const limit = [470, 370, 260][size]
-        const fit = Math.min(1, limit / text.getComputedTextLength())
-        text.setAttribute('transform', `translate(260 ${y}) scale(${fit})`)
+        const fit = Math.min(1, gap / 42, limit / (text.getComputedTextLength() || 1))
+        text.setAttribute('transform', `translate(${x} ${top + gap * Math.max(row, 0)}) scale(${fit})`)
       })
+      const logo = stamp.querySelector('.logo-mark'), sign = stamp.querySelector('.sign-mark')
+      logo.style.display = marks.logo ? '' : 'none'
+      sign.style.display = marks.sign ? '' : 'none'
+      logo.setAttribute('transform', round ? 'translate(224 34) scale(.86)' : `translate(${[30, 80][size]} 118)`)
+      sign.setAttribute('transform', `translate(${x} ${top + gap * (total - 1)})`)
+      screen.querySelectorAll('[data-mark]').forEach(button => {
+        const isLogo = button.dataset.mark === 'logo'
+        button.textContent = marks[button.dataset.mark] ? (isLogo ? 'Remove logo' : 'Remove signature') : (isLogo ? 'Upload logo' : 'Draw signature')
+      })
+      screen.querySelector('.third').hidden = !third
+      screen.querySelector('.add').textContent = third ? 'Remove line' : 'Add line'
     }
   }
 
@@ -311,6 +336,25 @@
         }
         preview()
       }
+    })
+    screen.querySelectorAll('.product').forEach((product, i) => {
+      product.onclick = () => { selected.type = i; show(1, screen) }
+    })
+    screen.querySelector('.add').onclick = () => {
+      third = !third
+      if (!third) {
+        lines[2] = ''
+        document.querySelectorAll('.third input').forEach(input => input.value = '')
+      }
+      preview()
+    }
+    screen.querySelectorAll('[data-mark]').forEach(button => {
+      button.onclick = () => { marks[button.dataset.mark] = !marks[button.dataset.mark]; preview() }
+    })
+    screen.querySelectorAll('.send').forEach(button => {
+      button.onclick = () => screens.forEach(other => {
+        other.querySelector('.progress').textContent = button.textContent.replace('Send', 'Sent') + ' (wireframe, no real message)'
+      })
     })
     scale.observe(screen.parentElement)
   }
