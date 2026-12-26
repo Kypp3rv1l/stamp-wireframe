@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="google" content="notranslate">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stamp website, wireframe</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    --paper: #f7f7f7;
+    --fill: #e6e6e6;
+    --line: #bdbdbd;
+    --text: #4a4a4a;
+    background: var(--paper);
+    color: var(--text);
+    font: 16px/1.25 Arial, Helvetica, sans-serif;
+    width: min(100% - 64px, max(880px, (100dvh - 180px) * 2.062 + 32px));
+    margin: 20px auto;
+  }
+  h1, h2, figure { margin: 0 }
+  h1 { font-size: 36px }
+  h2, strong { font-size: 20px }
+  button, input {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 0;
+    min-height: 48px;
+    padding: 0 16px;
+  }
+  button { cursor: pointer }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 3px }
+  .primary { color: white; background: #6b6b6b; border: 0 }
+  .plain, nav button { border: 0; padding: 0 }
+  nav, header, .actions { display: flex; align-items: center; justify-content: space-between }
+  nav { gap: 32px }
+  nav button { min-height: 44px }
+  [aria-current="page"] { text-decoration: underline; text-underline-offset: 6px }
+  .sheet {
+    display: grid;
+    grid-template-columns: 1.6fr 0.462fr;
+    gap: 32px;
+    margin: 20px 0;
+  }
+  figcaption { margin-bottom: 10px }
+  .frame { position: relative; overflow: clip; aspect-ratio: 1280/800; outline: 1px solid var(--line) }
+  .screen {
+    position: absolute;
+    width: 1280px;
+    height: 800px;
+    font-size: 20px;
+    transform-origin: top left;
+  }
+  .phone .frame { aspect-ratio: 390/844 }
+  .phone .screen { width: 390px; height: 844px; font-size: 18px }
+  @media (max-width: 960px) {
+    body { width: 100% }
+    body > header { display: block; padding: 0 12px }
+    nav { gap: 0; margin-top: 8px }
+    .sheet { display: block; margin-top: 12px }
+    .desktop { display: none }
+    figcaption, body > footer { margin-inline: 12px }
+    .frame { outline: 0; border-block: 1px solid var(--line); box-sizing: content-box }
+  }
+
+  /* Home */
+  .home { display: grid; height: 100%; grid-template-rows: 72% 1fr }
+  .hero { position: relative }
+  .image { display: block; width: 100%; height: 88px; background: var(--fill) }
+  .hero .image, .brand { position: absolute; inset: 0; width: 100%; height: 100% }
+  .brand { fill: currentColor; font-weight: bold; overflow: visible }
+  .desktop .two-lines, .phone .one-line { display: none }
+  .hero header { position: relative; justify-content: flex-end; gap: 32px; padding: 24px 48px }
+  .intro { display: flex; justify-content: space-between; align-items: center; padding: 0 48px }
+  .intro button { margin-top: 18px; width: 180px }
+  .products { display: grid; grid-template-columns: repeat(3, 136px); gap: 28px }
+  .product { display: grid; gap: 10px }
+  .phone .home { grid-template-rows: 58% 1fr }
+  .phone .hero header { padding: 12px 24px; gap: 24px }
+  .phone .intro { flex-direction: column; align-items: stretch; padding: 36px 24px 28px }
+  .phone .intro button { width: 100% }
+  .phone .products { grid-template-columns: repeat(3, 1fr); gap: 12px }
+
+  /* Steps */
+  .builder { display: grid; grid-template-columns: 55% 1fr; height: 100% }
+  .preview { display: grid; place-items: center; background: var(--fill) }
+  .stamp { width: 94%; background: var(--paper) }
+  .stamp[data-size="1"] { width: 78% }
+  .stamp[data-size="2"] { width: 69% }
+  .panel { display: flex; flex-direction: column; padding: 64px 60px }
+  .panel h1 { margin: 8px 0 36px }
+  .fields { display: grid; gap: 28px }
+  label, .field { display: grid; gap: 10px }
+  .choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+  .choices button { padding: 0 }
+  [aria-pressed="true"] { border: 2px solid var(--text); background: var(--fill) }
+  .ink { display: block; height: 20px; width: 44px; margin: 0 auto 6px; border: 1px solid var(--line) }
+  .inks button { height: 76px }
+  .logo { grid-template-columns: 1fr 1fr; gap: 16px }
+  .logo button:not(.plain) { height: 176px; background: var(--fill) }
+  .logo .plain { grid-column: span 2 }
+  .bars { display: grid; gap: 12px }
+  .bars span { background: var(--fill); height: 12px }
+  .bars span:last-child { width: 68% }
+  .actions { margin-top: auto; align-items: flex-end }
+  .actions button { min-width: 104px }
+  .forward { display: grid; gap: 8px; width: 60% }
+  .phone .builder { grid-template-columns: 1fr; grid-template-rows: 36% 1fr }
+  .phone .panel { padding: 20px 24px 24px }
+  .phone .panel h1 { margin: 4px 0 18px }
+  .phone .fields { gap: 18px }
+  .phone .logo { gap: 12px }
+  [hidden] { display: none }
+</style>
+</head>
+<body>
+<header>
+  <h2>Stamp website, wireframe</h2>
+  <nav aria-label="Screens">
+    <button>Home</button>
+    <button>1 Shape</button>
+    <button>2 Text</button>
+    <button>3 Logo</button>
+    <button>4 Quote</button>
+  </nav>
+</header>
+<div class="sheet">
+  <figure class="desktop">
+    <figcaption>Desktop</figcaption>
+    <div class="frame"><div class="screen"></div></div>
+  </figure>
+  <figure class="phone">
+    <figcaption>Phone</figcaption>
+    <div class="frame"><div class="screen"></div></div>
+  </figure>
+</div>
+<footer>Wireframe by Ivan Oliva. Colours, photos and final style come next.</footer>
+
+<template>
+  <div class="home">
+    <div class="hero">
+      <svg class="image" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0L100 100M100 0L0 100" stroke="#bdbdbd" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <svg class="brand" role="img" aria-label="Sample Stamp Co.">
+        <text class="one-line" x="42" y="100%" font-size="134" textLength="1190" lengthAdjust="spacingAndGlyphs">Sample Stamp Co.</text>
+        <g class="two-lines">
+          <text x="20" y="402" font-size="92" textLength="324" lengthAdjust="spacingAndGlyphs">Sample</text>
+          <text x="20" y="100%" font-size="74" textLength="348" lengthAdjust="spacingAndGlyphs">Stamp Co.</text>
+        </g>
+      </svg>
+      <header>
+        <button class="plain" data-go="1">Stamps</button>
+        <button class="plain" data-go="4">Contact</button>
+      </header>
+    </div>
+    <div class="intro">
+      <div>
+        <h1>Design your stamp</h1>
+        <button class="primary" data-go="1">Start</button>
+      </div>
+      <div class="products">
+        <div class="product">Rubber</div>
+        <div class="product">Pre-inked</div>
+        <div class="product">Self-inking</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="builder" hidden>
+    <div class="preview">
+      <svg class="stamp" role="img" aria-label="Stamp preview">
+        <g fill="none" stroke="currentColor" stroke-width="3">
+          <rect x="5" y="48" width="510" height="224"/>
+          <rect x="56" y="78" width="408" height="164"/>
+          <circle cx="260" cy="160" r="154"/>
+        </g>
+        <g text-anchor="middle" dominant-baseline="central" font-size="36">
+          <text></text>
+          <text></text>
+        </g>
+      </svg>
+    </div>
+    <div class="panel">
+      <span class="progress"></span>
+      <h1 tabindex="-1"></h1>
+      <div class="fields">
+        <div class="field">Type
+          <div class="choices" data-choice="type"><button>Rubber</button><button>Pre-inked</button><button>Self-inking</button></div>
+        </div>
+        <div class="field">Size
+          <div class="choices" data-choice="size">
+            <button>50 × 22 mm</button><button>40 × 16 mm</button><button>Ø 30 mm</button>
+          </div>
+        </div>
+        <div class="field">Ink
+          <div class="choices inks" data-choice="ink">
+            <button><span class="ink" style="background:var(--text)"></span>Black</button>
+            <button><span class="ink" style="background:var(--line)"></span>Blue</button>
+            <button><span class="ink" style="background:var(--fill)"></span>Red</button>
+          </div>
+        </div>
+      </div>
+      <div class="fields lines">
+        <label>Line 1<input type="text"></label>
+        <label>Line 2<input type="text"></label>
+        <button>Add line</button>
+      </div>
+      <div class="fields logo">
+        <button>Upload logo</button>
+        <button>Draw signature</button>
+        <button class="plain" data-go="4">Skip</button>
+      </div>
+      <div class="fields">
+        <div class="bars"><span></span><span></span><span></span></div>
+        <label>Name<input readonly></label>
+        <label>Contact<input readonly></label>
+      </div>
+      <div class="actions">
+        <button class="back">Back</button>
+        <div class="forward">
+          <button class="primary next">Next</button>
+          <button class="send">Send by email</button>
+          <button class="primary send">Send by WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+<script>
+  const tabs = document.querySelectorAll('nav button')
+  const screens = document.querySelectorAll('.screen')
+  const lines = ['', '']
+  const selected = { type: 0, size: 0, ink: 0 }
+  const papers = ['-14 24 548 272', '32 54 456 212', '80 -20 360 360']
+  let step = 0
+
+  function preview() {
+    const { size } = selected
+    const empty = !lines.some(Boolean)
+    for (const screen of screens) {
+      screen.querySelectorAll('.choices').forEach(group => {
+        group.querySelectorAll('button').forEach((button, i) => {
+          button.setAttribute('aria-pressed', i === selected[group.dataset.choice])
+        })
+      })
+      if (!screen.offsetWidth) continue
+      const stamp = screen.querySelector('.stamp')
+      stamp.dataset.size = size
+      stamp.setAttribute('viewBox', papers[size])
+      stamp.querySelectorAll('g:first-child > *').forEach((shape, i) => {
+        shape.style.display = i === size ? '' : 'none'
+      })
+      stamp.querySelectorAll('text').forEach((text, i) => {
+        text.textContent = empty && i === 0 ? 'Your text' : lines[i]
+        text.setAttribute('fill', empty ? '#bdbdbd' : '#4a4a4a')
+        const y = lines.every(Boolean) ? 132 + i * 56 : 160
+        const limit = [470, 370, 260][size]
+        const fit = Math.min(1, limit / text.getComputedTextLength())
+        text.setAttribute('transform', `translate(260 ${y}) scale(${fit})`)
+      })
+    }
+  }
+
+  function show(page, origin) {
+    step = page
+    tabs.forEach((tab, i) => tab.setAttribute('aria-current', i === step ? 'page' : 'false'))
+    for (const screen of screens) {
+      screen.querySelector('.home').hidden = step !== 0
+      screen.querySelector('.builder').hidden = step === 0
+      screen.querySelector('.progress').textContent = 'Step ' + step + ' of 4'
+      screen.querySelector('.panel h1').textContent = tabs[step].textContent.slice(2)
+      screen.querySelectorAll('.fields').forEach((group, i) => group.hidden = i + 1 !== step)
+      screen.querySelector('.next').hidden = step === 4
+      screen.querySelectorAll('.send').forEach(button => button.hidden = step !== 4)
+    }
+    if (step) preview()
+    if (origin) origin.querySelector(step ? '.panel h1' : '.intro button').focus({ preventScroll: true })
+  }
+
+  const scale = new ResizeObserver(entries => {
+    for (const {target, contentRect} of entries) {
+      const screen = target.firstElementChild
+      if (contentRect.width) screen.style.transform = 'scale(' + contentRect.width / screen.offsetWidth + ')'
+    }
+    if (step) preview()
+  })
+
+  tabs.forEach((tab, i) => tab.onclick = () => show(i))
+  for (const screen of screens) {
+    screen.append(document.querySelector('template').content.cloneNode(true))
+    const image = screen.querySelector('.image')
+    screen.querySelectorAll('.product').forEach(product => product.prepend(image.cloneNode(true)))
+    screen.querySelectorAll('[data-go]').forEach(button => {
+      button.onclick = () => show(Number(button.dataset.go), screen)
+    })
+    screen.querySelector('.back').onclick = () => show(step - 1, screen)
+    screen.querySelector('.next').onclick = () => show(step + 1, screen)
+    screen.querySelectorAll('.choices').forEach(group => {
+      group.querySelectorAll('button').forEach((button, i) => {
+        button.onclick = () => { selected[group.dataset.choice] = i; preview() }
+      })
+    })
+    screen.querySelectorAll('.lines input').forEach((input, i) => {
+      input.oninput = () => {
+        lines[i] = input.value
+        for (const other of screens) {
+          if (other !== screen) other.querySelectorAll('.lines input')[i].value = input.value
+        }
+        preview()
+      }
+    })
+    scale.observe(screen.parentElement)
+  }
+  show(0)
+</script>
+</body>
+</html>
